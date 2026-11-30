@@ -11,6 +11,10 @@ from ._ibex import GateRXX as GateRXX
 from ._lynx import Barrier as Barrier
 from ._lynx import GateRX as GateRX
 from ._lynx import GateRZZ as GateRZZ
+from ._types import Gate as Gate
+from ._types import Operation as Operation
+from ._types import OperationModel as OperationModel
+from ._types import is_gate as is_gate
 
 __all__ = [
     "Bit",
@@ -24,4 +28,8 @@ __all__ = [
     "Barrier",
     "GateRX",
     "GateRZZ",
+    "Gate",
+    "Operation",
+    "OperationModel",
+    "is_gate",
 ]
