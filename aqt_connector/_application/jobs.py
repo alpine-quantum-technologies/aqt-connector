@@ -110,7 +110,7 @@ def wait_for_final_state(
     """Wait for a job to reach a final state.
 
     Polls the job state until it reaches a finished state or the maximum number of attempts is reached. A finished
-    state includes jobs that have succeeded, failed, or been cancelled. Job-query failures
+    state includes jobs that have succeeded, failed, or been cancelled. Network-related failures
     are reported to out and retried within max_attempts. A timeout reflects the number of attempts, not a
     fixed elapsed-time limit.
 
