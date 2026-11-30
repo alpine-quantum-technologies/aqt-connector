@@ -50,8 +50,8 @@ class JobService:
             WorkspaceIDError: If the provided workspace ID is invalid.
             ResourceIDError: If the provided resource ID is invalid.
             ValueError: If the request data is invalid.
-            UnknownServerError: If the Arnica API encounters an internal error.
-            RuntimeError: For any other unexpected errors.
+            UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
+            RuntimeError: If the Arnica API returns an unexpected HTTP status.
 
         Returns:
             SubmitJobResponse: Metadata about the submitted job, including its job ID.
@@ -69,9 +69,10 @@ class JobService:
             RequestError: If there is a network-related error during the request.
             NotAuthenticatedError: If the provided token is invalid or expired.
             JobNotFoundError: If the job with the specified ID does not exist.
+            JobExpiredError: If the job has expired.
             InvalidJobIDError: If the provided job ID is not valid.
-            UnknownServerError: If the Arnica API encounters an internal error.
-            RuntimeError: For any other unexpected errors.
+            UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
+            RuntimeError: If the Arnica API returns an unexpected HTTP status.
         """
         return self.arnica.fetch_job_state(token, job_id)
 
@@ -91,7 +92,8 @@ class JobService:
 
         The endpoint is queried repeatedly until the job reaches a finished state or the maximum
         number of attempts is reached. Between each query, the function waits for a jittered duration
-        based on the specified query interval.
+        based on the specified query interval. Job-query failures are reported to out and
+        retried within max_attempts.
 
         Args:
             token (str): The authentication token to use.
@@ -108,14 +110,16 @@ class JobService:
         Raises:
             NotAuthenticatedError: If the provided token is invalid or expired.
             JobNotFoundError: If the job with the specified ID does not exist.
+            JobExpiredError: If the job has expired.
             InvalidJobIDError: If the provided job ID is not valid.
-            UnknownServerError: If the Arnica API encounters an internal error.
-            RuntimeError: For any other unexpected errors.
+            UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
+            RuntimeError: If the Arnica API returns an unexpected HTTP status.
             TimeoutError: If the job does not complete within the maximum number of attempts.
-            ValueError: If max_attempts is less than 1 or query_interval_seconds is negative or nonfinite.
+            ValueError: If max_attempts is less than 1, query_interval_seconds is negative or nonfinite.
+            OSError: If out cannot be written to.
 
         Returns:
-            JobState: The final state of the job once it has completed.
+            FinalJobState: The final state of the job once it has completed.
         """
         if max_attempts < 1:
             raise ValueError("max_attempts must be at least 1")

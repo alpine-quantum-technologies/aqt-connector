@@ -50,7 +50,7 @@ class ArnicaAdapter:
             ResourceIDError: If the provided resource ID is invalid or unavailable.
             ValueError: If the provided resource ID is invalid.
             UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
-            RuntimeError: For any other unexpected errors.
+            RuntimeError: If the Arnica API returns an unexpected HTTP status.
 
         Returns:
             ResourceDetails: Details for the requested resource.
@@ -89,7 +89,7 @@ class ArnicaAdapter:
             RequestError: If there is a network-related error during the request.
             NotAuthenticatedError: If the provided token is invalid or expired.
             UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
-            RuntimeError: For any other unexpected errors.
+            RuntimeError: If the Arnica API returns an unexpected HTTP status.
 
         Returns:
             list[Workspace]: The workspaces available to the user.
@@ -134,8 +134,8 @@ class ArnicaAdapter:
             WorkspaceIDError: If the provided workspace ID is invalid.
             ResourceIDError: If the provided resource ID is invalid.
             ValueError: If the request data is invalid.
-            UnknownServerError: If the Arnica API encounters an internal error.
-            RuntimeError: For any other unexpected errors.
+            UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
+            RuntimeError: If the Arnica API returns an unexpected HTTP status.
 
         Returns:
             SubmitJobResponse: Metadata about the submitted job, including its unique ID.
@@ -182,9 +182,10 @@ class ArnicaAdapter:
             RequestError: If there is a network-related error during the request.
             NotAuthenticatedError: If the provided token is invalid or expired.
             JobNotFoundError: If the job with the specified ID does not exist.
+            JobExpiredError: If the job has expired.
             InvalidJobIDError: If the provided job ID is not valid.
-            UnknownServerError: If the Arnica API encounters an internal error.
-            RuntimeError: For any other unexpected errors.
+            UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
+            RuntimeError: If the Arnica API returns an unexpected HTTP status.
 
         Returns:
             JobState: The current state of the job.

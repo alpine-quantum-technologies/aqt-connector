@@ -33,17 +33,20 @@ def submit_job(
         circuits (QuantumCircuits): the quantum circuits to submit as part of the job.
         label (str | None, optional): an optional label for the job. Defaults to None.
         api_token (str | None, optional): a static API token to use for authentication. This will be used
-            in place of any token retrieved when logging in. Defaults to None.
+            in place of any token retrieved when logging in. A non-empty value bypasses local token lookup,
+            refresh, and storage. Defaults to None.
 
     Raises:
-        NotAuthenticatedError: if the user is not authenticated and no access token is available.
+        AuthenticationError: If authentication with a stored refresh token fails.
+        TokenValidationError: If the refreshed access token is invalid.
+        OSError: If a token file cannot be read or written, including permission errors or a missing storage directory.
+        NotAuthenticatedError: If no access token is available or the server rejects the token.
         RequestError: If there is a network-related error during the request.
-        NotAuthenticatedError: If the provided token is invalid or expired.
         WorkspaceIDError: If the provided workspace ID is invalid.
         ResourceIDError: If the provided resource ID is invalid.
         ValueError: If the request data is invalid.
-        UnknownServerError: If the Arnica API encounters an internal error.
-        RuntimeError: For any other unexpected errors.
+        UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
+        RuntimeError: If the Arnica API returns an unexpected HTTP status.
 
     Returns:
         SubmitJobResponse: metadata about the submitted job, including its job ID.
@@ -61,16 +64,20 @@ def fetch_job_state(app: ArnicaApp, job_id: UUID, *, api_token: str | None = Non
         app (ArnicaApp): the application instance.
         job_id (UUID): the unique identifier of the job.
         api_token (str | None, optional): a static API token to use for authentication. This will be used
-            in place of any token retrieved when logging in. Defaults to None.
+            in place of any token retrieved when logging in. A non-empty value bypasses local token lookup,
+            refresh, and storage. Defaults to None.
 
     Raises:
-        NotAuthenticatedError: if the user is not authenticated and no access token is available.
+        AuthenticationError: If authentication with a stored refresh token fails.
+        TokenValidationError: If the refreshed access token is invalid.
+        OSError: If a token file cannot be read or written, including permission errors or a missing storage directory.
+        NotAuthenticatedError: If no access token is available or the server rejects the token.
         RequestError: If there is a network-related error during the request.
-        NotAuthenticatedError: If the provided token is invalid or expired.
         JobNotFoundError: If the job with the specified ID does not exist.
+        JobExpiredError: If the job has expired.
         InvalidJobIDError: If the provided job ID is not valid.
-        UnknownServerError: If the Arnica API encounters an internal error.
-        RuntimeError: For any other unexpected errors.
+        UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
+        RuntimeError: If the Arnica API returns an unexpected HTTP status.
 
     Returns:
         JobState: the state of the job.
@@ -103,13 +110,16 @@ def wait_for_final_state(
     """Wait for a job to reach a final state.
 
     Polls the job state until it reaches a finished state or the maximum number of attempts is reached. A finished
-    state includes jobs that have succeeded, failed, or been cancelled.
+    state includes jobs that have succeeded, failed, or been cancelled. Job-query failures
+    are reported to out and retried within max_attempts. A timeout reflects the number of attempts, not a
+    fixed elapsed-time limit.
 
     Args:
         app (ArnicaApp): the application instance.
         job_id (UUID): the unique identifier of the job.
         api_token (str | None, optional): a static API token to use for authentication. This will be used
-            in place of any token retrieved when logging in. Defaults to None.
+            in place of any token retrieved when logging in. A non-empty value bypasses local token lookup,
+            refresh, and storage. Defaults to None.
         query_interval_seconds (float, optional): The base interval between job state queries. Defaults to 1.0.
             Must be finite and non-negative; zero disables waiting between polls.
         max_attempts (int, optional): The maximum number of attempts to query the job state. Defaults to 600.
@@ -118,17 +128,21 @@ def wait_for_final_state(
         report_state (Callable[[NonFinalJobState], None], optional): Callable to report state.
 
     Raises:
-        NotAuthenticatedError: if the user is not authenticated and no access token is available.
-        NotAuthenticatedError: If the provided token is invalid or expired.
+        AuthenticationError: If authentication with a stored refresh token fails.
+        TokenValidationError: If the refreshed access token is invalid.
+        OSError: If a token file cannot be read or written, or out cannot be written to. This includes
+            permission errors and a missing storage directory when saving tokens.
+        NotAuthenticatedError: If no access token is available or the server rejects the token.
         JobNotFoundError: If the job with the specified ID does not exist.
+        JobExpiredError: If the job has expired.
         InvalidJobIDError: If the provided job ID is not valid.
-        UnknownServerError: If the Arnica API encounters an internal error.
-        RuntimeError: For any other unexpected errors.
-        TimeoutError: If the maximum wait time is exceeded.
-        ValueError: If max_attempts is less than 1 or query_interval_seconds is negative or nonfinite.
+        UnknownServerError: If the Arnica API encounters an internal error or returns an invalid response.
+        RuntimeError: If the Arnica API returns an unexpected HTTP status.
+        TimeoutError: If the job has not reached a final state after max_attempts polling attempts.
+        ValueError: If max_attempts is less than 1, query_interval_seconds is negative or nonfinite, or out is closed.
 
     Returns:
-        JobState: the final state of the job.
+        FinalJobState: the final state of the job.
     """
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least 1")
