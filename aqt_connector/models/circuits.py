@@ -5,8 +5,10 @@ from collections.abc import Iterator
 from pydantic import BaseModel, Field, RootModel, model_validator
 from typing_extensions import Self
 
-from aqt_connector.models.common.operations import Measure
-from aqt_connector.models.types import Gate, OperationModel, is_gate
+from aqt_connector.models.operations import Measure
+from aqt_connector.models.types import Gate
+from aqt_connector.models.types import OperationModel as OperationModel
+from aqt_connector.models.types import is_gate as is_gate
 
 
 class Circuit(RootModel[list[OperationModel]]):

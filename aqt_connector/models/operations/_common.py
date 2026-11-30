@@ -1,5 +1,3 @@
-"""AQT-connector models for quantum operations."""
-
 from abc import ABC, abstractmethod
 from math import inf
 from typing import (

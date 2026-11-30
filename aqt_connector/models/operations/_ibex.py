@@ -3,7 +3,7 @@ from typing import Any, Literal, final
 from pydantic import Field, field_validator
 from pydantic.types import NonNegativeInt
 
-from aqt_connector.models.common.operations import AbstractGate, SingleQubitGate
+from aqt_connector.models.operations import AbstractGate, SingleQubitGate
 
 
 class GateR(SingleQubitGate):

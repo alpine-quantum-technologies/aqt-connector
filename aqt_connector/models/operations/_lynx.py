@@ -2,7 +2,7 @@ from typing import Any, Literal, final
 
 from pydantic import Field, NonNegativeInt, ValidationError, field_validator
 
-from aqt_connector.models.common.operations import AbstractGate, AbstractOperation, SingleQubitGate
+from aqt_connector.models.operations import AbstractGate, AbstractOperation, SingleQubitGate
 
 
 class Barrier(AbstractOperation):

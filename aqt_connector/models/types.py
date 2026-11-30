@@ -2,9 +2,7 @@ from typing import TypeAlias, TypeGuard
 
 from pydantic import Field, RootModel
 
-from aqt_connector.models.common.operations import AbstractGate, GateRZ, Measure
-from aqt_connector.models.ibex.operations import GateR, GateRXX
-from aqt_connector.models.lynx.operations import Barrier, GateRX, GateRZZ
+from aqt_connector.models.operations import AbstractGate, Barrier, GateR, GateRX, GateRXX, GateRZ, GateRZZ, Measure
 
 Gate: TypeAlias = GateRZ | GateR | GateRXX | GateRX | GateRZZ
 Operation: TypeAlias = Gate | Measure | Barrier
