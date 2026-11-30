@@ -1,6 +1,6 @@
 from typing import Any, Literal, final
 
-from pydantic import Field, NonNegativeInt, ValidationError, field_validator
+from pydantic import Field, NonNegativeInt, field_validator
 
 from aqt_connector.models.operations import AbstractGate, AbstractOperation, SingleQubitGate
 
@@ -47,7 +47,7 @@ class GateRZZ(AbstractGate):
         """Constraint unique_items does not work for Tuple, therefore we are using a custom validator."""
         if v[0] == v[1]:
             msg = "addressed qubits must be unique"
-            raise ValidationError(msg)
+            raise ValueError(msg)
         return v
 
     @final
