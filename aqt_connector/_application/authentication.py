@@ -14,9 +14,18 @@ def log_in(
 ) -> str:
     """Logs a user in.
 
+    Reuses a valid stored access token or refreshes it. Invalid cached access tokens are ignored. If the stored refresh
+    token is rejected, starts a fresh login.
+
     Args:
         app (ArnicaApp): the application instance.
         stdout (TextIO, optional): the text stream to send output to. Defaults to sys.stdout.
+
+    Raises:
+        AuthenticationError: If fresh device or client-credentials authentication fails.
+        TokenValidationError: If a newly acquired or refreshed access token is invalid.
+        OSError: If a token file cannot be read or written, or stdout cannot be written to. This includes
+            permission errors and a missing storage directory when saving tokens.
 
     Returns:
         str: the user's access token.
@@ -51,8 +60,17 @@ def log_in(
 def get_access_token(app: ArnicaApp) -> str | None:
     """Gets an access token for the current user session.
 
+    Invalid cached access tokens are ignored. If a refresh token is stored, attempts to refresh the access token and
+    persists the resulting tokens when configured to do so. Returns None when neither a valid cached access token nor a
+    refresh token is available.
+
     Args:
         app (ArnicaApp): the application instance.
+
+    Raises:
+        AuthenticationError: If authentication with a stored refresh token fails.
+        TokenValidationError: If the refreshed access token is invalid.
+        OSError: If a token file cannot be read or written, including permission errors or a missing storage directory.
 
     Returns:
         str | None: the access token if the user has an active session, otherwise None.
