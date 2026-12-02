@@ -11,6 +11,7 @@ from ._ibex import GateRXX as GateRXX
 from ._lynx import Barrier as Barrier
 from ._lynx import GateRX as GateRX
 from ._lynx import GateRZZ as GateRZZ
+from ._types import GATE_TYPES as GATE_TYPES
 from ._types import Gate as Gate
 from ._types import Operation as Operation
 from ._types import OperationModel as OperationModel
@@ -28,6 +29,7 @@ __all__ = [
     "Barrier",
     "GateRX",
     "GateRZZ",
+    "GATE_TYPES",
     "Gate",
     "Operation",
     "OperationModel",
