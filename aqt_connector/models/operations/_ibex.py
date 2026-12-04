@@ -1,9 +1,9 @@
-from typing import Any, Literal, final
+from typing import Annotated, Any, Literal, final
 
 from pydantic import Field, field_validator
 from pydantic.types import NonNegativeInt
 
-from aqt_connector.models.operations import AbstractGate, SingleQubitGate
+from aqt_connector.models.operations import AbstractGate, GateParameter, SingleQubitGate
 
 
 class GateR(SingleQubitGate):
@@ -16,8 +16,8 @@ class GateR(SingleQubitGate):
         data["operation"] = "R"
         super().__init__(**data)
 
-    phi: float = Field(ge=0.0, le=2.0)
-    theta: float = Field(ge=0.0, le=1.0)
+    phi: Annotated[float, GateParameter()] = Field(ge=0.0, le=2.0)
+    theta: Annotated[float, GateParameter()] = Field(ge=0.0, le=1.0)
     operation: Literal["R"]
 
 
@@ -32,7 +32,7 @@ class GateRXX(AbstractGate):
         super().__init__(**data)
 
     qubits: list[NonNegativeInt] = Field(min_length=2, max_length=2)
-    theta: float = Field(ge=0.0, le=0.5)
+    theta: Annotated[float, GateParameter()] = Field(ge=0.0, le=0.5)
     operation: Literal["RXX"]
 
     @field_validator("qubits")
