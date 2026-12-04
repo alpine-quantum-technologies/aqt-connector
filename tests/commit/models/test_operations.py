@@ -1,7 +1,69 @@
+from typing import Annotated
+
 import pytest
 from pydantic import ValidationError
 
-from aqt_connector.models.operations import GateRXX
+from aqt_connector.models.operations import AbstractGate, GateParameter, GateR, GateRX, GateRXX, GateRZ, GateRZZ
+
+
+@pytest.mark.parametrize(
+    ("gate", "expected_names"),
+    [
+        pytest.param(GateRZ, ("phi",), id="RZ"),
+        pytest.param(GateR, ("phi", "theta"), id="R"),
+        pytest.param(GateRXX, ("theta",), id="RXX"),
+        pytest.param(GateRX, ("theta",), id="RX"),
+        pytest.param(GateRZZ, ("theta",), id="RZZ"),
+    ],
+)
+def test_gate_exposes_only_its_rotation_parameters_in_field_order(
+    gate: type[AbstractGate], expected_names: tuple[str, ...]
+) -> None:
+    """It should expose rotation parameters in field order without addressing or discriminator fields."""
+    names = gate.parameter_names()
+
+    assert names == expected_names
+
+
+def test_parameter_names_excludes_new_unmarked_fields() -> None:
+    """It should preserve inherited parameters and ignore unrelated new fields."""
+
+    class LabelledGate(GateR):
+        label: str
+
+    names = LabelledGate.parameter_names()
+
+    assert names == ("phi", "theta")
+
+
+def test_parameter_names_includes_new_marked_fields() -> None:
+    """It should discover explicitly marked parameters alongside inherited ones."""
+
+    class ExtendedGate(GateR):
+        angle: Annotated[float, GateParameter()]
+
+    names = ExtendedGate.parameter_names()
+
+    assert names == ("phi", "theta", "angle")
+
+
+def test_parameter_names_returns_an_empty_tuple_without_marked_fields() -> None:
+    """It should return no parameter names when no fields are marked."""
+    names = AbstractGate.parameter_names()
+
+    assert names == ()
+
+
+def test_parameter_markers_leave_json_schema_properties_unchanged() -> None:
+    """It should retain field bounds without exposing parameter markers in JSON schema."""
+    properties = GateR.model_json_schema()["properties"]
+
+    assert properties == {
+        "qubit": {"minimum": 0, "title": "Qubit", "type": "integer"},
+        "phi": {"minimum": 0.0, "maximum": 2.0, "title": "Phi", "type": "number"},
+        "theta": {"minimum": 0.0, "maximum": 1.0, "title": "Theta", "type": "number"},
+        "operation": {"const": "R", "title": "Operation", "type": "string"},
+    }
 
 
 def test_it_rejects_duplicate_qubits_during_model_validation() -> None:
