@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from math import inf
 from typing import (
     TYPE_CHECKING,
+    Annotated,
     Any,
     Literal,
     final,
@@ -26,8 +27,21 @@ class AbstractOperation(ABC, BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class GateParameter:
+    """Marks a gate's rotation parameters."""
+
+
 class AbstractGate(AbstractOperation):
     """Abstract quantum gate."""
+
+    @classmethod
+    def parameter_names(cls) -> tuple[str, ...]:
+        """Return marked parameter names in model field order, including inherited fields."""
+        return tuple(
+            name
+            for name, field in cls.model_fields.items()
+            if any(isinstance(item, GateParameter) for item in field.metadata)
+        )
 
     @abstractmethod
     def get_qubits(self) -> set[int]:
@@ -55,7 +69,7 @@ class GateRZ(SingleQubitGate):
         data["operation"] = "RZ"
         super().__init__(**data)
 
-    phi: float = Field(gt=-inf, lt=inf)
+    phi: Annotated[float, GateParameter()] = Field(gt=-inf, lt=inf)
     operation: Literal["RZ"]
 
 

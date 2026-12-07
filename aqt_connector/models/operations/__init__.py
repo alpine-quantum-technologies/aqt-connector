@@ -3,6 +3,7 @@
 from ._common import AbstractGate as AbstractGate
 from ._common import AbstractOperation as AbstractOperation
 from ._common import Bit as Bit
+from ._common import GateParameter as GateParameter
 from ._common import GateRZ as GateRZ
 from ._common import Measure as Measure
 from ._common import SingleQubitGate as SingleQubitGate
@@ -20,6 +21,7 @@ __all__ = [
     "Bit",
     "AbstractOperation",
     "AbstractGate",
+    "GateParameter",
     "SingleQubitGate",
     "GateRZ",
     "Measure",
