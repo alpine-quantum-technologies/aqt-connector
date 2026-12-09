@@ -6,7 +6,14 @@ from pydantic import Field
 
 from aqt_connector.models import BaseModelSerialisable
 from aqt_connector.models.arnica.resources import ResourceStatus, ResourceType
-from aqt_connector.models.resources import Characterisation, TwoQubitGateFidelity
+from aqt_connector.models.resources import (
+    Capabilities,
+    Characterisation,
+    GateInstruction,
+    GateParameter,
+    RegisterInstruction,
+    TwoQubitGateFidelity,
+)
 
 
 class ResourceDetails(BaseModelSerialisable):
@@ -19,6 +26,33 @@ class ResourceDetails(BaseModelSerialisable):
     available_qubits: int
     status_updated_at: datetime
     characterisation: Characterisation | None = None
+    capabilities: Capabilities = Capabilities(
+        instructions=[
+            GateInstruction(
+                name="R",
+                qubit_count=1,
+                parameters=[
+                    GateParameter(name="phi", unit="pi", minimum=0.0, maximum=2.0),
+                    GateParameter(name="theta", unit="pi", minimum=0.0, maximum=1.0),
+                ],
+            ),
+            GateInstruction(
+                name="RZ",
+                qubit_count=1,
+                parameters=[
+                    GateParameter(name="phi", unit="pi", minimum=None, maximum=None),
+                ],
+            ),
+            GateInstruction(
+                name="RXX",
+                qubit_count=2,
+                parameters=[
+                    GateParameter(name="theta", unit="pi", minimum=0.0, maximum=0.5),
+                ],
+            ),
+            RegisterInstruction(name="MEASURE", qubit_count="all", parameters=()),
+        ]
+    )
 
 
 class WorkspaceResource(BaseModelSerialisable):
