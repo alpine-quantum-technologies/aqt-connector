@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+* Deprecate `aqt_connector.models.operations.GATE_TYPES` for removal in version 2.0. Use `is_gate()` to identify gates or `list(typing.get_args(Gate))` to enumerate gate classes.
+
 ## aqt-connector 0.7.0
 * Access tokens are now refreshed if they expire during job result polling #59
 * Added fetch resource details #54

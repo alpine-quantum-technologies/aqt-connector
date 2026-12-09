@@ -1,9 +1,32 @@
-from typing import Annotated
+from typing import Annotated, get_args
 
 import pytest
 from pydantic import ValidationError
 
+from aqt_connector.models import operations
 from aqt_connector.models.operations import AbstractGate, GateParameter, GateR, GateRX, GateRXX, GateRZ, GateRZZ
+
+
+def test_gate_types_access_warns_and_preserves_the_list() -> None:
+    """Access should warn with a migration path and preserve the original shared list."""
+    expected = list(get_args(operations.Gate))
+
+    with pytest.warns(FutureWarning, match="GATE_TYPES.*2.0.*is_gate.*get_args") as warnings:
+        from aqt_connector.models.operations import GATE_TYPES
+
+        gate_types = operations.GATE_TYPES
+
+    assert gate_types == expected
+    assert GATE_TYPES is gate_types
+    assert warnings[0].filename == __file__
+
+
+def test_unknown_operation_attribute_raises_attribute_error() -> None:
+    """Unknown attributes should raise AttributeError with the module and attribute names."""
+    attribute_name = "UNKNOWN"
+
+    with pytest.raises(AttributeError, match="aqt_connector.models.operations.*UNKNOWN"):
+        getattr(operations, attribute_name)
 
 
 @pytest.mark.parametrize(
