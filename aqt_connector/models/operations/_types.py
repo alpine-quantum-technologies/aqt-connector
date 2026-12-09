@@ -1,4 +1,4 @@
-from typing import Final, TypeAlias, TypeGuard
+from typing import TypeAlias, TypeGuard
 
 from pydantic import Field, RootModel
 
@@ -8,8 +8,6 @@ from ._lynx import Barrier, GateRX, GateRZZ
 
 Gate: TypeAlias = GateRZ | GateR | GateRXX | GateRX | GateRZZ
 Operation: TypeAlias = Gate | Measure | Barrier
-
-GATE_TYPES: Final[list[type[Gate]]] = [GateRZ, GateR, GateRXX, GateRX, GateRZZ]
 
 
 class OperationModel(RootModel[Operation]):
