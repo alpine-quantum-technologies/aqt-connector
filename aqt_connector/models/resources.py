@@ -1,9 +1,9 @@
 """AQT-connector models for resources."""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, Field, model_validator
+from pydantic import AfterValidator, BaseModel, Field, PositiveInt, model_validator
 from typing_extensions import Self
 
 
@@ -88,3 +88,57 @@ class TwoQubitGateFidelity(GateFidelity):
     qubits: Annotated[
         tuple[int, int], Field(min_length=2, max_length=2), AfterValidator(indices_are_non_negative_and_ordered)
     ]
+
+
+class GateParameter(BaseModel):
+    """Parameter accepted by a gate instruction.
+
+    Attributes:
+        name: The parameter name.
+        unit: The parameter unit.
+        minimum: The lower bound, or None if unbounded.
+        maximum: The upper bound, or None if unbounded.
+    """
+
+    name: str
+    unit: Literal["pi"]
+    minimum: float | None
+    maximum: float | None
+
+
+class RegisterInstruction(BaseModel):
+    """Instruction acting on the entire qubit register.
+
+    Attributes:
+        name: The instruction name.
+        qubit_count: The instruction acts on all qubits.
+        parameters: An empty tuple, as register instructions take no parameters.
+    """
+
+    name: Literal["MEASURE", "BARRIER"]
+    qubit_count: Literal["all"]
+    parameters: tuple[()]
+
+
+class GateInstruction(BaseModel):
+    """Quantum gate supported by a resource.
+
+    Attributes:
+        name: The gate name.
+        qubit_count: The number of qubits the gate acts on.
+        parameters: The parameters accepted by the gate.
+    """
+
+    name: Literal["RXX", "R", "RZ", "RZZ", "RX"]
+    qubit_count: PositiveInt
+    parameters: list[GateParameter]
+
+
+class Capabilities(BaseModel):
+    """Instructions supported by a resource.
+
+    Attributes:
+        instructions: The supported gates and register instructions.
+    """
+
+    instructions: list[GateInstruction | RegisterInstruction]
