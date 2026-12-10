@@ -1,14 +1,10 @@
 from __future__ import annotations
 
-from datetime import datetime
-
 import httpx
 import pytest
 
 from aqt_connector._infrastructure.arnica_adapter import ArnicaAdapter
 from aqt_connector.exceptions import NotAuthenticatedError, RequestError, ResourceIDError, UnknownServerError
-from aqt_connector.models.arnica.resources import ResourceStatus, ResourceType
-from aqt_connector.models.arnica.response_bodies.resources import ResourceDetails
 from tests.integration.arnica_adapter.conftest import ArnicaAdapterFactory
 
 resource_id = "resource_a"
@@ -17,18 +13,79 @@ resource_id = "resource_a"
 @pytest.mark.simulated
 def test_it_gets_resource_details_successfully(make_arnica_adapter: ArnicaAdapterFactory) -> None:
     """It should send the resource-details request and return the parsed response."""
-    expected_details = _resource_details()
+    response_body = {
+        "id": resource_id,
+        "name": "Resource A",
+        "type": "simulator",
+        "status": "online",
+        "available_qubits": 5,
+        "status_updated_at": "2026-01-01T00:00:00",
+        "characterisation": None,
+        "capabilities": {
+            "instructions": [
+                {
+                    "name": "RX",
+                    "qubit_count": 1,
+                    "parameters": [{"name": "theta", "unit": "pi", "minimum": -1.0, "maximum": 1.0}],
+                },
+                {"name": "BARRIER", "qubit_count": "all", "parameters": []},
+            ],
+            "max_qubits": 42,
+        },
+    }
 
     def assert_resource_request(request: httpx.Request) -> httpx.Response:
         assert request.method == "GET"
         assert request.url.path == f"/v1/resources/{resource_id}"
         assert request.headers["Authorization"] == "Bearer dummy_token"
-        return httpx.Response(status_code=200, json=expected_details.model_dump(mode="json"))
+        return httpx.Response(status_code=200, json=response_body)
 
     arnica_adapter = make_arnica_adapter(assert_resource_request)
+
     details = arnica_adapter.get_resource_details("dummy_token", resource_id)
 
-    assert details == expected_details
+    assert details.model_dump(mode="json") == response_body
+
+
+@pytest.mark.simulated
+def test_it_defaults_capabilities_when_absent(make_arnica_adapter: ArnicaAdapterFactory) -> None:
+    """It should use the default capabilities when the server omits them."""
+    response_body = {
+        "id": resource_id,
+        "name": "Resource A",
+        "type": "simulator",
+        "status": "online",
+        "available_qubits": 5,
+        "status_updated_at": "2026-01-01T00:00:00",
+    }
+    arnica_adapter = make_arnica_adapter(lambda request: httpx.Response(status_code=200, json=response_body))
+
+    details = arnica_adapter.get_resource_details("dummy_token", resource_id)
+
+    assert details.capabilities.model_dump(mode="json") == {
+        "instructions": [
+            {
+                "name": "R",
+                "qubit_count": 1,
+                "parameters": [
+                    {"name": "phi", "unit": "pi", "minimum": 0.0, "maximum": 2.0},
+                    {"name": "theta", "unit": "pi", "minimum": 0.0, "maximum": 1.0},
+                ],
+            },
+            {
+                "name": "RZ",
+                "qubit_count": 1,
+                "parameters": [{"name": "phi", "unit": "pi", "minimum": None, "maximum": None}],
+            },
+            {
+                "name": "RXX",
+                "qubit_count": 2,
+                "parameters": [{"name": "theta", "unit": "pi", "minimum": 0.0, "maximum": 0.5}],
+            },
+            {"name": "MEASURE", "qubit_count": "all", "parameters": []},
+        ],
+        "max_qubits": 20,
+    }
 
 
 @pytest.mark.simulated
@@ -102,14 +159,3 @@ def test_it_raises_unknown_server_error_on_validation_failure(make_arnica_adapte
     )
     with pytest.raises(UnknownServerError):
         arnica_adapter.get_resource_details("dummy_token", resource_id)
-
-
-def _resource_details() -> ResourceDetails:
-    return ResourceDetails(
-        id=resource_id,
-        name="Resource A",
-        type=ResourceType.SIMULATOR,
-        status=ResourceStatus.ONLINE,
-        available_qubits=5,
-        status_updated_at=datetime(2026, 1, 1),
-    )
