@@ -139,6 +139,8 @@ class Capabilities(BaseModel):
 
     Attributes:
         instructions: The supported gates and register instructions.
+        max_qubits: The maximum number of qubits that can be addressed in a quantum circuit submitted to this resource.
     """
 
     instructions: list[GateInstruction | RegisterInstruction]
+    max_qubits: PositiveInt
