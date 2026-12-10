@@ -51,7 +51,8 @@ class ResourceDetails(BaseModelSerialisable):
                 ],
             ),
             RegisterInstruction(name="MEASURE", qubit_count="all", parameters=()),
-        ]
+        ],
+        max_qubits=20,
     )
 
 
