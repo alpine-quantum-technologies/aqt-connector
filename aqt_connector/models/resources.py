@@ -96,14 +96,14 @@ class GateParameter(BaseModel):
     Attributes:
         name: The parameter name.
         unit: The parameter unit.
-        minimum: The lower bound, or None if unbounded.
-        maximum: The upper bound, or None if unbounded.
+        minimum (optional): The lower bound, or None if unbounded.
+        maximum (optional): The upper bound, or None if unbounded.
     """
 
     name: str
     unit: Literal["pi"]
-    minimum: float | None
-    maximum: float | None
+    minimum: float | None = None
+    maximum: float | None = None
 
 
 class RegisterInstruction(BaseModel):
