@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+
+## aqt-connector 1.1.0
+* Add models for resource capability #69
 * Deprecate `aqt_connector.models.operations.GATE_TYPES` for removal in version 2.0. Use `is_gate()` to identify gates or `list(typing.get_args(Gate))` to enumerate gate classes.
 
 ## aqt-connector 0.7.0
