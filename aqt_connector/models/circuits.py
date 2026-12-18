@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, RootModel, model_validator
 from typing_extensions import Self
 
 from aqt_connector.models.operations import Measure
-from aqt_connector.models.types import Gate
+from aqt_connector.models.types import Gate, Operation
 from aqt_connector.models.types import OperationModel as OperationModel
 from aqt_connector.models.types import is_gate as is_gate
 
@@ -33,6 +33,9 @@ class Circuit(RootModel[list[OperationModel]]):
 
     def gates(self) -> Iterator[Gate]:
         return iter(operation.root for operation in self.root if is_gate(operation.root))
+
+    def operations(self) -> Iterator[Operation]:
+        return iter(operation.root for operation in self.root)
 
     @property
     def number_of_qubits(self) -> int:
