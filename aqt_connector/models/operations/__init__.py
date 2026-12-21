@@ -16,8 +16,11 @@ from ._lynx import Barrier as Barrier
 from ._lynx import GateRX as GateRX
 from ._lynx import GateRZZ as GateRZZ
 from ._types import Gate as Gate
+from ._types import GateInstructionName as GateInstructionName
 from ._types import Operation as Operation
 from ._types import OperationModel as OperationModel
+from ._types import OperationName as OperationName
+from ._types import RegisterInstructionName as RegisterInstructionName
 from ._types import is_gate as is_gate
 
 __all__ = [
@@ -35,8 +38,11 @@ __all__ = [
     "GateRZZ",
     "GATE_TYPES",
     "Gate",
+    "GateInstructionName",
     "Operation",
     "OperationModel",
+    "OperationName",
+    "RegisterInstructionName",
     "is_gate",
 ]
 

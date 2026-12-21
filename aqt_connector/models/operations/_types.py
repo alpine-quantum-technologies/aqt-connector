@@ -1,4 +1,4 @@
-from typing import TypeAlias, TypeGuard
+from typing import Literal, TypeAlias, TypeGuard
 
 from pydantic import Field, RootModel
 
@@ -8,6 +8,10 @@ from ._lynx import Barrier, GateRX, GateRZZ
 
 Gate: TypeAlias = GateRZ | GateR | GateRXX | GateRX | GateRZZ
 Operation: TypeAlias = Gate | Measure | Barrier
+
+RegisterInstructionName: TypeAlias = Literal["MEASURE", "BARRIER"]
+GateInstructionName: TypeAlias = Literal["RXX", "R", "RZ", "RZZ", "RX"]
+OperationName: TypeAlias = RegisterInstructionName | GateInstructionName
 
 
 class OperationModel(RootModel[Operation]):

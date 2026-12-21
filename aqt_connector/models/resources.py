@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, Field, PositiveInt, model_validator
 from typing_extensions import Self
 
+from aqt_connector.models.operations import GateInstructionName, RegisterInstructionName
+
 
 class GateFidelity(BaseModel):
     """**Gate fidelity**
@@ -115,7 +117,7 @@ class RegisterInstruction(BaseModel):
         parameters: An empty tuple, as register instructions take no parameters.
     """
 
-    name: Literal["MEASURE", "BARRIER"]
+    name: RegisterInstructionName
     qubit_count: Literal["all"]
     parameters: tuple[()]
 
@@ -129,7 +131,7 @@ class GateInstruction(BaseModel):
         parameters: The parameters accepted by the gate.
     """
 
-    name: Literal["RXX", "R", "RZ", "RZZ", "RX"]
+    name: GateInstructionName
     qubit_count: PositiveInt
     parameters: list[GateParameter]
 
