@@ -23,7 +23,7 @@ has already been integrated. We already have those for:
 
 ## Requirements
 
-- Python >= 3.9, < 3.14
+- Python >= 3.10, < 3.16
 
 
 ## Installation
