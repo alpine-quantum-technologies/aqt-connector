@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Add support for Python 3.15.
+
 ## aqt-connector 1.2.0
 * Add operation name types #71
 * Add `Circuit.operations()` to iterate over all operations in a circuit #72
