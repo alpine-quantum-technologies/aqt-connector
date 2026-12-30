@@ -135,9 +135,7 @@ Environment variables use the AQT_ prefix and map to the same lowercase keys. Ex
 - AQT_ARNICA_URL
 - AQT_CLIENT_ID
 - AQT_CLIENT_SECRET
-- AQT_STORE_ACCESS_TOKEN
-
-Tip: Prefer the config file to disable persistence reliably (see notes above).
+- AQT_STORE_ACCESS_TOKEN - set to `false` to disable persistence. Prefer the config file to disable persistence reliably (see notes above).
 
 ## Testing
 
