@@ -86,7 +86,7 @@ class Auth0Adapter:
 
         if token_response.status_code == 200:
             return OfflineAccessTokens(
-                access_token=token_data["id_token"],
+                access_token=token_data["access_token"],
                 refresh_token=token_data["refresh_token"],
             )
 
@@ -110,7 +110,8 @@ class Auth0Adapter:
         """
         device_code_payload = {
             "client_id": self.device_client_id,
-            "scope": "openid profile offline_access",
+            "audience": self.audience,
+            "scope": "offline_access",
         }
         device_code_response = self._http_client.post(
             urllib.parse.urljoin(self.tenant_url, "/oauth/device/code"), data=device_code_payload

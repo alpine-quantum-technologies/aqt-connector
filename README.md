@@ -72,7 +72,11 @@ python -m aqt_connector --help
 python -m aqt_connector log-in
 ```
 
-By default, this starts the device flow and prints a QR code and verification URL. Once you complete the flow in your browser, an ID token is obtained, verified, and stored locally.
+By default, this starts the device flow and prints a QR code and verification URL. Once you complete the flow in your browser, an API access token is obtained, verified, and stored locally.
+
+Device authorization requests the configured API audience and only the `offline_access` scope, without requesting
+ID tokens or user profile scopes. To receive a refresh token,
+enable **Allow Offline Access** for that API and the **Refresh Token** grant for the device application in Auth0.
 
 You can also provide client credentials (machine-to-machine):
 
