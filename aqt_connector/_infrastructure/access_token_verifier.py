@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from auth0.authentication import token_verifier  # type: ignore
+import jwt
 
 from aqt_connector.exceptions import TokenValidationError
 
@@ -46,14 +46,17 @@ class AccessTokenVerifier:
         Returns:
             The verified access token.
         """
-        sv = token_verifier.AsymmetricSignatureVerifier(self.jwks_url)
+        try:
+            signing_key = jwt.PyJWKClient(self.jwks_url).get_signing_key_from_jwt(access_token)
+            jwt.decode(
+                access_token,
+                signing_key.key,
+                algorithms=["RS256"],
+                issuer=self.issuer,
+                audience=self.allowed_audiences,
+                options={"require": ["iss", "sub", "aud", "exp", "iat"]},
+            )
+        except jwt.PyJWTError as error:
+            raise TokenValidationError(str(error)) from error
 
-        for audience in self.allowed_audiences:
-            tv = token_verifier.TokenVerifier(signature_verifier=sv, issuer=self.issuer, audience=audience)
-            try:
-                tv.verify(access_token)
-            except (token_verifier.TokenValidationError, KeyError):
-                continue
-            return access_token
-
-        raise TokenValidationError
+        return access_token
